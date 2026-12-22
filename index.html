@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kazi Farabi Bin Akhter</title>
+<meta name="claude:search" content="Personal website of a computer science student, with Farabi, Research, Writing, Code and Competitions pages. Lists projects and contact links, including a resume. Plain and minimal: navy serif text on white under a violet bar of links, with a yellow line marking the open page. Also a homepage, portfolio or academic blog.">
+<style>
+/* Colours: violet and navy as on Stripe, yellow as on Hugging Face */
+:root{color-scheme:light;--violet:#533afd;--yellow:#ffd21e;--head:#061b31;--ink:#33475b}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif}
+nav{background:var(--violet);display:flex;justify-content:center;padding:0 20px}
+nav a{flex:0 1 152px;padding:15px 0 11px;text-align:center;font-size:17px;color:#fff;text-decoration:none;border-bottom:4px solid transparent}
+nav a:hover,nav a[aria-current]{border-bottom-color:var(--yellow)}
+nav :focus-visible{outline-color:#fff;outline-offset:-4px}
+@media(max-width:560px){nav{padding:0 14px}nav a{flex:1 1 auto;font-size:15px}}
+main{max-width:760px;margin:0 auto;padding:44px 20px 64px}
+h1,h2{color:var(--head);line-height:1.2}
+h1{font-size:34px;margin:0 0 18px}
+h2{font-size:23px;margin:38px 0 10px}
+p{margin:0 0 8px}
+ul{margin:0;padding-left:22px}
+li{margin-bottom:6px}
+strong{color:var(--head)}
+li::marker{color:var(--violet)}
+main a{color:var(--violet)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a href="#farabi" aria-current="page">Farabi</a>
+  <a href="#research">Research</a>
+  <a href="#writing">Writing</a>
+  <a href="#code">Code</a>
+  <a href="#competitions">Competitions</a>
+</nav>
+
+<main>
+
+<section id="page-farabi">
+  <h1>Kazi Farabi Bin Akhter</h1>
+  <p>I study Computer Science and Engineering at the University of Dhaka (BSc, since July 2025).</p>
+  <p>Before that, I studied at Notre Dame College (HSC 2024).</p>
+  <p>Courses: Stanford CS224N (in progress).</p>
+
+  <h2>Interests</h2>
+  <ul>
+    <li>Vision Transformers</li>
+    <li>Multimodal models</li>
+    <li>Natural language processing</li>
+  </ul>
+
+  <h2>What I do</h2>
+  <ul>
+    <li><strong>Vision:</strong> I train and fine-tune image models, from CNNs to Vision Transformers, and test what they have learned.</li>
+    <li><strong>Language:</strong> I've built a Transformer from scratch, and I fine-tune pretrained language models with LoRA and QLoRA.</li>
+    <li><strong>Multimodal:</strong> I study how models learn to connect images and text.</li>
+    <li><strong>How I work:</strong> I implement the fundamentals by hand, start experiments from a baseline, and study the errors before trusting a result.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <ul>
+    <li>Email: <a href="mailto:farabiqkhter@gmail.com">farabiqkhter@gmail.com</a></li>
+    <li>Resume: <a href="Farabi_CV.pdf" target="_blank">Farabi_CV.pdf</a></li>
+    <li>GitHub: <a href="https://github.com/FarabiOnAMission">FarabiOnAMission</a></li>
+  </ul>
+</section>
+
+<!-- To add an entry to a page below, replace its <p> with:
+  <ul>
+    <li><a href="https://...">Title</a>, 2026</li>
+  </ul>
+-->
+
+<section id="page-research" hidden>
+  <h1>Research</h1>
+  <p>Nothing here yet.</p>
+</section>
+
+<section id="page-writing" hidden>
+  <h1>Writing</h1>
+  <p>Nothing here yet.</p>
+</section>
+
+<section id="page-code" hidden>
+  <h1>Code</h1>
+  <ul>
+    <li><a href="https://github.com/FarabiOnAMission/ML-Projects/tree/main/CV/ViT-Linear_Probing">ViT linear probing</a>: testing what each layer of a pretrained Vision Transformer knows about an image.</li>
+    <li><a href="https://github.com/FarabiOnAMission/ML-Projects/tree/main/LLM/transformerFromScratch">Transformer from scratch</a>: the model in PyTorch, with notebooks for a BPE tokenizer and word2vec.</li>
+    <li><a href="https://github.com/FarabiOnAMission/ML-Projects/tree/main/LLM/SST2-Sentiment">BERT sentiment on SST-2</a>: BERT fine-tuned to tell positive movie reviews from negative ones.</li>
+    <li><a href="https://github.com/FarabiOnAMission/ML-Projects/tree/main/CV/Oxford-IIT%20Pet">Pet breed classifier</a>: a small CNN compared with a fine-tuned ResNet18 on 37 cat and dog breeds.</li>
+    <li><a href="https://github.com/FarabiOnAMission/Self-Driving-Car-with-Python">Self-driving car</a>: a 2D simulation where a neural network learns to drive through a genetic algorithm.</li>
+    <li><a href="https://github.com/FarabiOnAMission/ARM-Lab-Setup">ARM Lab</a>: a Docker setup that runs ARM assembly exercises on macOS, Windows and Linux.</li>
+    <li><a href="https://github.com/FarabiOnAMission/CP-Problems">Competitive programming compilation</a>: hundreds of my C++ solutions, mostly from Codeforces, with many grouped by topic.</li>
+  </ul>
+</section>
+
+<section id="page-competitions" hidden>
+  <h1>Competitions</h1>
+  <ul>
+    <li>Finalist, BUP Hackathon</li>
+    <li>5th place, DUCTF 2026</li>
+    <li>Specialist on Codeforces</li>
+    <li>Top 60, NSU Cybernauts</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+{
+  // Show the page named in the address, such as #writing
+  const pages = ['farabi', 'research', 'writing', 'code', 'competitions'];
+  const show = () => {
+    const name = location.hash.slice(1);
+    const current = pages.includes(name) ? name : 'farabi';
+    for (const p of pages) {
+      document.getElementById('page-' + p).hidden = p !== current;
+      const link = document.querySelector(`nav a[href="#${p}"]`);
+      if (p === current) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    scrollTo(0, 0);
+  };
+  addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>
