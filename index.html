@@ -4,18 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kazi Farabi Bin Akhter</title>
-<meta name="claude:search" content="Personal website of a computer science student, with Farabi, Research, Writing, Code and Competitions pages. Lists projects and contact links, including a resume. Plain and minimal: navy serif text on white under a violet bar of links, with a yellow line marking the open page. Also a homepage, portfolio or academic blog.">
+<meta name="description" content="I study Computer Science and Engineering at the University of Dhaka (BSc, since July 2025).">
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Personal website of a computer science student, with Farabi, Writing, Code and Competitions pages. Lists projects and contact links, including a resume. Plain and minimal: navy serif text on white under a light row of links, with a violet line marking the open page. Also a homepage, portfolio or academic blog.">
 <style>
-/* Colours: violet and navy as on Stripe, yellow as on Hugging Face */
-:root{color-scheme:light;--violet:#533afd;--yellow:#ffd21e;--head:#061b31;--ink:#33475b}
+/* One theme, the same as in writing/post.css: violet for links, navy for headings, gray-navy for text */
+:root{color-scheme:light;--violet:#533afd;--head:#061b31;--ink:#33475b}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif}
-nav{background:var(--violet);display:flex;justify-content:center;padding:0 20px}
-nav a{flex:0 1 152px;padding:15px 0 11px;text-align:center;font-size:17px;color:#fff;text-decoration:none;border-bottom:4px solid transparent}
-nav a:hover,nav a[aria-current]{border-bottom-color:var(--yellow)}
-nav :focus-visible{outline-color:#fff;outline-offset:-4px}
-@media(max-width:560px){nav{padding:0 14px}nav a{flex:1 1 auto;font-size:15px}}
-main{max-width:760px;margin:0 auto;padding:44px 20px 64px}
+nav{display:flex;flex-wrap:wrap;column-gap:32px;max-width:760px;margin:0 auto;padding:16px 20px 0;font-size:17px}
+nav a{padding:8px 0;color:var(--ink);text-decoration:none}
+nav a:hover{color:var(--violet)}
+nav a[aria-current]{color:var(--head);text-decoration:underline 2px var(--violet);text-underline-offset:8px}
+nav a[hidden]{display:none}
+@media(max-width:560px){nav{column-gap:16px;font-size:16px}}
+main{max-width:760px;margin:0 auto;padding:36px 20px 64px}
 h1,h2{color:var(--head);line-height:1.2}
 h1{font-size:34px;margin:0 0 18px}
 h2{font-size:23px;margin:38px 0 10px}
@@ -24,15 +27,33 @@ ul{margin:0;padding-left:22px}
 li{margin-bottom:6px}
 strong{color:var(--head)}
 li::marker{color:var(--violet)}
-main a{color:var(--violet)}
+main a{color:var(--violet);overflow-wrap:anywhere}
 :focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+/* Post previews. The title's link is stretched, so a click anywhere in the preview opens the post */
+.posts{list-style:none;padding:0}
+.posts li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 120px;grid-template-rows:auto auto 1fr;column-gap:32px;margin:32px 0 0}
+.posts h2{font-size:22px;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.posts a{text-decoration:none}
+.posts a::after{content:"";position:absolute;inset:0}
+.posts a:focus-visible{outline:0}
+.posts a:focus-visible::after{outline:2px solid var(--violet);outline-offset:8px}
+.posts li:hover a{text-decoration:underline}
+.posts time{font-size:16px;margin:4px 0}
+.posts p{margin:0}
+.posts img{grid-area:1/2/4/3;width:120px;height:120px;object-fit:cover}
+@media(max-width:560px){
+.posts li{grid-template-columns:minmax(0,1fr) 88px;grid-template-rows:auto 1fr;column-gap:16px}
+.posts img{grid-area:1/2/3/3;width:88px;height:88px}
+.posts p{grid-column:1/3;margin-top:4px}
+}
 </style>
 </head>
 <body>
 
 <nav aria-label="Main">
   <a href="#farabi" aria-current="page">Farabi</a>
-  <a href="#research">Research</a>
+  <a href="#research" hidden>Research</a>
   <a href="#writing">Writing</a>
   <a href="#code">Code</a>
   <a href="#competitions">Competitions</a>
@@ -74,7 +95,8 @@ main a{color:var(--violet)}
   </ul>
 </section>
 
-<!-- To add an entry to a page below, replace its <p> with:
+<!-- To show Research in the bar, delete the word hidden from its link at the top.
+  To add an entry to a page below, replace its <p> with:
   <ul>
     <li><a href="https://...">Title</a>, 2026</li>
   </ul>
@@ -87,7 +109,16 @@ main a{color:var(--violet)}
 
 <section id="page-writing" hidden>
   <h1>Writing</h1>
-  <p>Nothing here yet.</p>
+  <!-- posts -->
+  <ul class="posts">
+    <li>
+      <h2><a href="writing/vision-transformer-layers/">What does a Vision Transformer know at each layer?</a></h2>
+      <time datetime="2026-12-23">23 December 2026</time>
+      <p>By layer 4, the model can usually tell what kind of thing is in the photo, an animal or a vehicle.</p>
+      <img src="writing/vision-transformer-layers/boat.webp" alt="" width="320" height="320" loading="lazy">
+    </li>
+  </ul>
+  <!-- /posts -->
 </section>
 
 <section id="page-code" hidden>
@@ -117,19 +148,17 @@ main a{color:var(--violet)}
 
 <script>
 {
-  // Show the page named in the address, such as #writing
-  const pages = ['farabi', 'research', 'writing', 'code', 'competitions'];
+  // Show the page named in the address, such as #writing. A page with a hidden link stays hidden too
+  const links = [...document.querySelectorAll('nav a:not([hidden])')];
   const show = () => {
-    const name = location.hash.slice(1);
-    const current = pages.includes(name) ? name : 'farabi';
-    for (const p of pages) {
-      document.getElementById('page-' + p).hidden = p !== current;
-      const link = document.querySelector(`nav a[href="#${p}"]`);
-      if (p === current) link.setAttribute('aria-current', 'page');
-      else link.removeAttribute('aria-current');
+    const current = links.find(a => a.hash === location.hash) || links[0];
+    for (const page of document.querySelectorAll('main > section')) page.hidden = page.id !== 'page-' + current.hash.slice(1);
+    for (const a of links) {
+      if (a === current) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     }
-    scrollTo(0, 0);
   };
+  addEventListener('popstate', show);
   addEventListener('hashchange', show);
   show();
 }

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} | {{author}}</title>
+<meta name="description" content="{{description}}">
+<meta name="author" content="{{author}}">
+<link rel="canonical" href="{{url}}">
+<link rel="icon" href="data:,">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{{author}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{url}}preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{title}}">
+<meta property="article:published_time" content="{{date}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../post.css">
+</head>
+<body>
+
+<nav class="back" aria-label="Site"><a href="../../#writing"><span aria-hidden="true">←</span> Writing</a></nav>
+
+<main>
+<article>
+<h1>{{title}}</h1>
+<p class="byline">{{author}}, <time datetime="{{date}}">{{day}}</time></p>
+{{contents}}
+<script>
+{
+  // On wide screens the Contents list sits in a sidebar: open unless the reader hid it, with the section being read marked
+  const box = document.querySelector('.contents details');
+  if (box) {
+    const wide = matchMedia('(min-width: 880px)');
+    const links = [...box.querySelectorAll('a')];
+    const list = box.querySelector('ul');
+    const hidden = value => {
+      try {
+        if (value === undefined) return localStorage.getItem('contents') === 'hidden';
+        localStorage.setItem('contents', value ? 'hidden' : 'shown');
+      } catch { return false; }  // the browser blocks storage: show the list, and don't remember
+    };
+    const place = () => { box.open = wide.matches && !hidden(); };
+    const mark = () => {
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const read = links.filter(a => document.getElementById(a.hash.slice(1))?.getBoundingClientRect().top <= innerHeight * 0.25);
+      const current = atEnd ? links.at(-1) : read.at(-1);
+      if (current?.hasAttribute('aria-current')) return;
+      for (const a of links) a.removeAttribute('aria-current');
+      if (!current) return;
+      current.setAttribute('aria-current', 'location');
+      // Keep the marked link in view when the list is taller than the window
+      const a = current.getBoundingClientRect(), l = list.getBoundingClientRect();
+      if (a.top < l.top || a.bottom > l.bottom) list.scrollTop += a.top - l.top - l.height / 2;
+    };
+    place();
+    wide.addEventListener('change', place);
+    box.querySelector('summary').addEventListener('click', () => { if (wide.matches) hidden(box.open); });
+    addEventListener('scroll', mark, {passive: true});
+    addEventListener('resize', mark);
+    addEventListener('DOMContentLoaded', mark);
+  }
+}
+</script>
+{{body}}
+</article>
+</main>
+
+</body>
+</html>

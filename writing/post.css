@@ -1,0 +1,70 @@
+/* Every blog post uses this file. Colours and font are the site's own. */
+:root{color-scheme:light;--violet:#533afd;--head:#061b31;--ink:#33475b;--line:#dfe4ea;--gray:#f3f4f6}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:20px/1.6 Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif;overflow-wrap:break-word}
+
+.back{max-width:640px;margin:0 auto;padding:16px 20px 0;font-size:17px}
+.back a{display:inline-block;padding:8px 0;color:var(--ink);text-decoration:none}
+.back a:hover{color:var(--violet);text-decoration:underline}
+
+main{max-width:640px;margin:0 auto;padding:36px 20px 64px}
+h1,h2{color:var(--head);line-height:1.2;text-wrap:balance}
+h1{font-size:36px;margin:0 0 12px}
+h2{font-size:26px;margin:48px 0 12px}
+p,ul,pre,table,figure{margin:0 0 20px}
+ul{padding-left:24px}
+li{margin-bottom:6px}
+li::marker{color:var(--violet)}
+strong,th{color:var(--head)}
+main a{color:var(--violet)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+.byline{font-size:17px}
+details{margin:0 0 32px;font-size:17px}
+summary{cursor:pointer;color:var(--violet);width:fit-content;padding:2px 0}
+details ul{margin:8px 0 0}
+
+/* Wide enough for a sidebar: Contents follows the scroll, left of the text.
+   The text stays centred, or moves right just enough to clear the list in smaller windows.
+   --out is how far wide figures reach left of the text. They stop short of the sidebar */
+@media(min-width:880px){
+body:has(.contents) :is(.back,main){margin-left:max(226px,50vw - 320px)}
+article:has(.contents){position:relative;--out:clamp(0px,50vw - 546px,200px)}
+.contents{position:absolute;top:0;bottom:0;right:calc(100% + var(--out) + 32px);width:clamp(190px,50vw - 556px,256px)}
+.contents details{position:sticky;top:24px;margin:0;font-size:15px;line-height:1.35}
+.contents summary{padding:4px 0}
+.contents [open] summary::after{content:"Hide";content:"Hide" / "";margin-left:12px;color:var(--ink)}
+.contents ul{list-style:none;margin:8px 0 0;padding:0;max-height:calc(100vh - 92px);overflow-y:auto;overscroll-behavior:contain}
+.contents li{margin:0}
+.contents a{display:block;padding:4px 8px 4px 12px;border-left:2px solid var(--line);color:var(--ink);text-decoration:none}
+.contents a:hover{color:var(--violet)}
+.contents a[aria-current]{color:var(--head);border-color:var(--violet)}
+.contents a:focus-visible{outline-offset:-2px}
+.contents~.wide{width:min(1000px,100vw - 266px);margin-left:calc(-1*var(--out));transform:none}
+.contents~pre{margin-inline:calc(-1*min(40px,var(--out)))}
+h2{scroll-margin-top:24px}
+}
+
+figure{margin:32px 0}
+figure img{display:block;width:100%;height:auto}
+.wide{width:min(1000px,100vw - 40px);margin-left:50%;transform:translateX(-50%)}
+
+code{font:.8em/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--head);overflow-wrap:anywhere}
+pre{background:var(--gray);padding:16px}
+@media(min-width:760px){pre{margin-inline:-40px}}
+pre code{display:block;font-size:14px}
+/* A line too long for the screen wraps with an indent, so no code is hidden */
+pre span{display:block;min-height:1.6em;white-space:pre-wrap;padding-left:6ch;text-indent:-6ch}
+
+table{width:100%;border-collapse:collapse;font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{padding:8px 0 8px 16px;text-align:left;vertical-align:bottom;border-bottom:1px solid var(--line)}
+tr>:first-child{padding-left:0}
+.n{text-align:right}
+
+@media(max-width:600px){
+body{font-size:18px}
+h1{font-size:30px}
+h2{font-size:24px;margin-top:40px}
+table{font-size:16px}
+th,td{padding-left:8px}
+}

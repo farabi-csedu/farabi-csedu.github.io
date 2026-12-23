@@ -1,0 +1,9 @@
+[
+  {
+    "address": "vision-transformer-layers",
+    "title": "What does a Vision Transformer know at each layer?",
+    "date": "2026-12-23",
+    "description": "By layer 4, the model can usually tell what kind of thing is in the photo, an animal or a vehicle.",
+    "image": "boat.webp"
+  }
+]
