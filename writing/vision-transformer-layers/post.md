@@ -127,7 +127,7 @@ CLS doesn't belong to any patch. It starts out the same for every photo, knowing
 
 ## Twelve rounds
 
-![The photo becomes patches, and the patches plus the CLS token become 197 tokens at layer 0. Block 1 turns them into layer 1, block 2 into layer 2, and so on until block 12 gives layer 12. Each token is drawn as a small grid of colored squares.](twelve-blocks.webp){wide}
+![The photo becomes patches, and the patches plus the CLS token become 197 tokens at layer 0. Block 1 turns them into layer 1, block 2 into layer 2, and so on until block 12 gives layer 12. Each token is drawn as a small grid of colored squares.](twelve-blocks.webp)
 
 Each small grid is one token, showing 16 of its 768 numbers. Green is above zero, purple is below, and darker means further from zero.
 
@@ -153,7 +153,7 @@ On the left are the 768 numbers from the CLS token. On the right are the ten cho
 
 Follow the orange lines. Each number is multiplied by the weight on its line, and the results are added up at "ship". That total is the ship score. The other nine choices get their scores the same way, each through its own lines. The highest score is the guess.
 
-![A probe is attached to every layer of the frozen model. Probe 0 reads the average of the patches and says truck. Probes 1 and 2 read the CLS token and say horse. Probe 12 says ship. The probes are the only part that was trained.](probes-on-layers.webp){wide}
+![A probe is attached to every layer of the frozen model. Probe 0 reads the average of the patches and says truck. Probes 1 and 2 read the CLS token and say horse. Probe 12 says ship. The probes are the only part that was trained.](probes-on-layers.webp)
 
 In our setup, every layer has its own probe. So each probe from 1 to 12 can read the CLS token which came out of its layer except the layer 0’s probe which sees the average of the patches.
 
@@ -173,7 +173,7 @@ A single layer can't do much on its own. At layer 0, it gets only 28 photos righ
 
 At the start, I stopped the model at its first step before any block and the ship on land came out as a truck. That was probe 0. Here is what all thirteen said:
 
-![What each layer’s probe called the boat on land. Layer 0: truck. Layers 1 and 2: horse. Layers 3 to 10: truck. Layers 11 and 12: ship.](boat-guesses.webp){wide}
+![What each layer’s probe called the boat on land. Layer 0: truck. Layers 1 and 2: horse. Layers 3 to 10: truck. Layers 11 and 12: ship.](boat-guesses.webp)
 
 Two called it a horse. Most called it a truck. Only the last two got it right.
 
@@ -315,7 +315,7 @@ So layer 0 leans heavily on blue. It isn't the whole story, though. The red ship
 
 By layer 4, the probe gets 70 out of 100 photos right. Now let's look at the 30 it gets wrong.
 
-![Two tables of real class against guess, out of 100, for layers 4 and 12. Orange boxes mark vehicles and animals. At layer 4 most mistakes stay inside a box, such as 20 cats called dog. At layer 12 the correct guesses are 89 to 97 and few mistakes remain.](confusion.webp){wide}
+![Two tables of real class against guess, out of 100, for layers 4 and 12. Orange boxes mark vehicles and animals. At layer 4 most mistakes stay inside a box, such as 20 cats called dog. At layer 12 the correct guesses are 89 to 97 and few mistakes remain.](confusion.webp)
 
 Each row is a real class, and each column is a guess. If we take the cat row at layer 4, then we can see that out of 100 cats, 56 were classified as cat and 20 were classified as dog, and 7 were classified as bird.
 

@@ -10,7 +10,8 @@ To add a post:
 post.md is the text:
     ## Heading      **bold**   *italic*   `code`   [link](https://...)
     - list item     | a table | with | bars |      ```python for a code box
-    ![what the image shows](image.webp)            add {wide} for a figure wider than the text
+    ![what the image shows](image.webp)
+                  Every figure is as wide as the text, 612 px on a laptop. Draw its labels at 11 px or more at that width.
 If image-phone.webp sits next to image.webp, phones get that one instead.
 """
 import html
@@ -55,7 +56,7 @@ def inline(text):
     return ''.join(parts)
 
 
-def figure(folder, alt, name, wide, first):
+def figure(folder, alt, name, first):
     if not alt.strip():
         raise SystemExit(f'{folder.name}: {name} needs a description between the square brackets')
     w, h = size(folder / name)
@@ -66,8 +67,7 @@ def figure(folder, alt, name, wide, first):
         source = f'<source media="(max-width: 600px)" srcset="{phone}" width="{pw}" height="{ph}">'
     lazy = '' if first else ' loading="lazy"'
     img = f'<img src="{name}" alt="{html.escape(alt)}" width="{w}" height="{h}"{lazy}>'
-    cls = ' class="wide"' if wide else ''
-    return f'<figure{cls}><picture>{source}{img}</picture></figure>'
+    return f'<figure><picture>{source}{img}</picture></figure>'
 
 
 def table(lines):
@@ -94,12 +94,12 @@ def render(folder, text):
         blocks += [('code', part)] if n % 2 else [('text', b) for b in re.split(r'\n\s*\n', part) if b.strip()]
     for kind, block in blocks:
         lines = block.strip('\n').split('\n')
-        image = re.fullmatch(r'!\[(.*)\]\((\S+)\)(\{wide\})?', lines[0]) if kind == 'text' else None
+        image = re.fullmatch(r'!\[(.*)\]\((\S+)\)', lines[0]) if kind == 'text' else None
         if kind == 'code':
             out.append(code(lines))
         elif image:
             images += 1
-            out.append(figure(folder, image[1], image[2], image[3], images == 1))
+            out.append(figure(folder, image[1], image[2], images == 1))
         elif lines[0].startswith('## '):
             slug = re.sub(r'[^a-z0-9]+', '-', lines[0][3:].lower().replace("'", '')).strip('-')
             heads.append((slug, inline(lines[0][3:])))
