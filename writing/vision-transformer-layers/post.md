@@ -18,6 +18,8 @@ The model has twelve steps after that first one, and I expected it to improve a 
 
 What is it working out so early, and what is left for the other eight? To answer that, we need to go back to before the first step, when a photo is only a grid of numbers. If you've never studied machine learning, that's a good place to start.
 
+If you already know how Vision Transformers work, I urge you to go straight to the linear probe part: [How do you ask a model a question?](#how-do-you-ask-a-model-a-question) Just remember that layer 0 here means the patch tokens before any block, and layers 1 to 12 are the outputs of the twelve blocks.
+
 ## What a computer sees
 
 ![The boat on land, 32 × 32 pixels, with one pixel marked. That pixel is light brown: red 211, green 169, blue 117.](pixels.webp)
@@ -364,3 +366,8 @@ That's one photo, but the 5,000 test photos showed the same order overall:
 - **By layer 12:** which one it is, a cat or a dog, a truck or a ship.
 
 So the model doesn't recognize a boat in one step. It gets the rough idea early, and spends the rest of its layers on the details.
+
+## Read next
+
+- [An Image is Worth 16x16 Words](https://arxiv.org/abs/2010.11929): the paper that introduced the Vision Transformer.
+- [Understanding intermediate layers using linear classifier probes](https://arxiv.org/abs/1610.01644): the paper behind the probes used here.

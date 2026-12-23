@@ -57,6 +57,7 @@
 <li><a href="#what-is-left-for-the-other-eight">What is left for the other eight</a></li>
 <li><a href="#what-this-study-cant-tell-you">What this study can't tell you</a></li>
 <li><a href="#back-to-the-boat">Back to the boat</a></li>
+<li><a href="#read-next">Read next</a></li>
 </ul>
 </details>
 </nav>
@@ -106,6 +107,7 @@
 <p>I repeated this experiment with 5000 photos which led to this result. At the first step about 28 photos out of 100 came out right. Manually guessing one class always would get about 10, so the first step knows something, but it’s mostly inaccurate. At the last step, it guessed 94 photos out of 100 correctly.</p>
 <p>The model has twelve steps after that first one, and I expected it to improve a little at each. It didn't. Most of the improvement came in the first four.</p>
 <p>What is it working out so early, and what is left for the other eight? To answer that, we need to go back to before the first step, when a photo is only a grid of numbers. If you've never studied machine learning, that's a good place to start.</p>
+<p>If you already know how Vision Transformers work, I urge you to go straight to the linear probe part: <a href="#how-do-you-ask-a-model-a-question">How do you ask a model a question?</a> Just remember that layer 0 here means the patch tokens before any block, and layers 1 to 12 are the outputs of the twelve blocks.</p>
 <h2 id="what-a-computer-sees">What a computer sees</h2>
 <figure><picture><source media="(max-width: 600px)" srcset="pixels-phone.webp" width="1005" height="771"><img src="pixels.webp" alt="The boat on land, 32 × 32 pixels, with one pixel marked. That pixel is light brown: red 211, green 169, blue 117." width="1320" height="713" loading="lazy"></picture></figure>
 <p>Zoom in on the boat on land and it breaks up into small squares called pixels. This photo is 32 pixels wide and 32 pixels tall. The computer stores each pixel as three numbers from 0 to 255: how much red, how much green and how much blue. The pixel marked here is 211, 169, 117.</p>
@@ -291,6 +293,11 @@
 <li><strong>By layer 12:</strong> which one it is, a cat or a dog, a truck or a ship.</li>
 </ul>
 <p>So the model doesn't recognize a boat in one step. It gets the rough idea early, and spends the rest of its layers on the details.</p>
+<h2 id="read-next">Read next</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2010.11929">An Image is Worth 16x16 Words</a>: the paper that introduced the Vision Transformer.</li>
+<li><a href="https://arxiv.org/abs/1610.01644">Understanding intermediate layers using linear classifier probes</a>: the paper behind the probes used here.</li>
+</ul>
 </article>
 </main>
 
