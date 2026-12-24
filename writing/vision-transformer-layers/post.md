@@ -2,7 +2,7 @@
 
 Let us start with a little game.
 
-Each of these squares is a photo, averaged into a single color. For each one, take a guess: ship, or not ship?
+There are two squares above. Can you tell by seeing the above pictures, which one is ship or not.
 
 You probably said ship for the blue one. Blue means water, and water means boats.
 
@@ -10,7 +10,7 @@ You probably said ship for the blue one. Blue means water, and water means boats
 
 Well, they are both boats. The brown one is just sitting on land. The dataset labels them both under "ship".
 
-I gave the same two photos to an AI model that had already learned from millions of pictures. Then I stopped at its very first step and checked what could be told from there. The boat on the water came out as a ship. The one on land came out as a truck.
+I gave the same two photos to an AI model that had already learned from millions of pictures. Then I checked what the model could tell at the very first step of its guessing. The boat on the water came out as a ship. The one on land came out as a truck.
 
 I repeated this experiment with 5000 photos which led to this result. At the first step about 28 photos out of 100 came out right. Manually guessing one class always would get about 10, so the first step knows something, but it’s mostly inaccurate. At the last step, it guessed 94 photos out of 100 correctly.
 
@@ -24,17 +24,17 @@ If you already know how Vision Transformers work, I urge you to go straight to t
 
 ![The boat on land, 32 × 32 pixels, with one pixel marked. That pixel is light brown: red 211, green 169, blue 117.](pixels.webp)
 
-Zoom in on the boat on land and it breaks up into small squares called pixels. This photo is 32 pixels wide and 32 pixels tall. The computer stores each pixel as three numbers from 0 to 255: how much red, how much green and how much blue. The pixel marked here is 211, 169, 117.
+Zoom in on the boat on land and it breaks up into small squares called pixels. This photo is 32 pixels wide and 32 pixels tall. The computer stores three numbers for a pixel from 0 to 255 in three classes, Red, Green and Blue. The pixel marked here is 211, 169, 117.
 
-That makes 3,072 numbers for the whole photo. One can read all of them and never guess the word "boat" from those.
+That makes 32 × 32 × 3 = 3,072 numbers for one image. Nobody can guess the class boat from only using those numbers sadly.
 
-## Turning numbers into a guess
+## Making a guess from the numbers
 
-3,072 numbers are hard to think about, so let's average each photo into its average color.
+It’s hard to think about 3,072 numbers, so let us just blend the whole image into one color.
 
 ![Each photo turned into its average color. Boat on water: gray-blue, red 147, green 159, blue 170. Boat on land: brown, red 141, green 129, blue 115.](average-colors.webp)
 
-These are the two squares from the beginning. With only these colors to go on, you might say ship for the blue one, because blue suggests water, and not a ship for the brown one.
+These are the two squares from the beginning. With only one color to go on, it’s very normal for one to classify the blue one as a ship and the brown one not a ship.
 
 We can write that intuition as a rule: take the blue number and subtract the red. If the answer is above zero, say "ship".
 
@@ -45,7 +45,7 @@ We can write that intuition as a rule: take the blue number and subtract the red
 
 According to the rule, the first picture is a ship but the second picture isn’t.
 
-Choosing an answer from a fixed list is called **classification**. Our rule had two choices. In this article there are ten choices, including ship, truck, cat and frog. The share of photos you get right is called the **accuracy**. If you said "ship" for every photo, you'd be right about 10% of the time, because about one photo in ten is a ship.
+Choosing an answer from a fixed list is called **classification**. Our rule had two choices. In this article there are ten choices, including ship, truck, cat and frog. The share of photos one gets right out of all the photos they were tested on is called **accuracy**. If you said "ship" for every photo, you'd be right about 10% of the time because one photo out of every ten is a ship.
 
 ## From one rule to a layer
 
@@ -129,7 +129,7 @@ CLS doesn't belong to any patch. It starts out the same for every photo, knowing
 
 ![The photo becomes patches, and the patches plus the CLS token become 197 tokens at layer 0. Block 1 turns them into layer 1, block 2 into layer 2, and so on until block 12 gives layer 12. Each token is drawn as a small grid of colored squares.](twelve-blocks.webp)
 
-Each small grid is one token, showing 16 of its 768 numbers. Green is above zero, purple is below, and darker means further from zero.
+~ Each small grid is one token, showing 16 of its 768 numbers. Green is above zero, purple is below, and darker means further from zero.
 
 Each **block** does two things. Firstly attention, where every token gathers information from the others by comparing itself with them. Then each token goes through a small network of the block’s own, which works on what it just gathered. This model has twelve blocks, one after another. After the first, the cabin patch knows something about its surroundings. In the second, it looks at patches that have also learned about theirs.
 
@@ -255,9 +255,9 @@ We now have thirteen probes, one for each layer, all tested on the same 5,000 ph
 
 We'll answer it in three steps:
 
-- How many photos does each layer get right?
-- Would a model that was never trained do just as well?
-- Which photos does each layer get wrong? For example, does it mix up a cat with a dog, or a cat with a truck?
+1. How many photos does each layer get right?
+2. Would a model that was never trained do just as well?
+3. Which photos does each layer get wrong? For example, does it mix up a cat with a dog, or a cat with a truck?
 
 ## Halfway there by layer 4?
 
@@ -329,13 +329,13 @@ By layer 4, the model can usually distinguish an animal from a vehicle. What’s
 
 It can be seen from the graph that at layer 4, the probe gets 81 out of 100 frogs right, but in case of cats it's only 56 out of 100. Then it climbs slowly and it passes 80 finally at layer 11.
 
-Why are cats so hard? Because they look like dogs. Both have fur, four legs and two ears, and in a photo this small there isn't much else to go on. Even at layer 12, the probe misses about 11 out of 100 cats, and it calls about 7 of those dogs. With dogs it's the same: it misses about 11, and calls about 10 of them cats.
+Some might question why it is hard to classify cats? My guess is because they mostly look like dogs. Both have fur, four legs and two ears which in a photo this small is hard to differentiate correctly. Even at layer 12, the probe misclassifies 7 out of 100 cats as dogs and 10 dogs as cats.
 
-Well, it looks like people find cats hard too. In [one study](https://arxiv.org/abs/1811.07270), people sorted the same kind of photos into the same ten classes. They got about 94 out of 100 right overall but only 85 out of 100 cats, their lowest score of the ten. The AI researcher Andrej Karpathy [tried it himself](https://karpathy.github.io/2011/04/27/manually-classifying-cifar10/) with 400 photos and also got about 94%. He wrote that cats and dogs come in so many different poses, and sometimes only the head is in the photo.
+Surprisingly it seems like normal human beings find cats hard to distinguish too. There is one study where people were used to classify the CIFAR-10 dataset like [this one](https://arxiv.org/abs/1811.07270). The result looked similar to our experiment. They correctly classified 94 out of 100 overall but 85 out of 100 when it came to cats which is the lowest. Andrej Karpathy [tried it too](https://karpathy.github.io/2011/04/27/manually-classifying-cifar10/) with 400 photos and got about 94%. He also made the comment about cats and dogs coming in so many poses so it's hard to distinguish.
 
 At layer 0, there's little more than color. By layer 4, the model can usually tell what kind of thing is in the photo, an animal or a vehicle. The other eight blocks mostly work out which one it is, like a cat or a dog.
 
-Other researchers have seen a similar order. [One study](https://arxiv.org/abs/2503.24071) of Vision Transformers found colors and textures in the early layers, and objects and animals in the later ones.
+Other researchers have seen a similar order. [One study](https://arxiv.org/abs/2503.24071) of Vision Transformers found colors and textures in the early layers and objects and animals in the later ones.
 
 ## What this study can't tell you
 

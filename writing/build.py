@@ -9,10 +9,10 @@ To add a post:
 
 post.md is the text:
     ## Heading      **bold**   *italic*   `code`   [link](https://...)
-    - list item     | a table | with | bars |      ```python for a code box
+    - list item     1. numbered item     | a table | with | bars |      ```python for a code box
     ![what the image shows](image.webp)
                   Every figure is as wide as the text, 612 px on a laptop. Draw its labels at 11 px or more at that width.
-    ~ a small gray note, such as a credit at the end
+    ~ a small gray note, such as a credit at the end or a caption under a figure
 If image-phone.webp sits next to image.webp, phones get that one instead.
 """
 import html
@@ -107,6 +107,8 @@ def render(folder, text):
             out.append(f'<h2 id="{slug}">{heads[-1][1]}</h2>')
         elif lines[0].startswith('- '):
             out.append('<ul>\n' + '\n'.join(f'<li>{inline(l[2:])}</li>' for l in lines) + '\n</ul>')
+        elif lines[0].startswith('1. '):
+            out.append('<ol>\n' + '\n'.join(f'<li>{inline(l.split(". ", 1)[1])}</li>' for l in lines) + '\n</ol>')
         elif lines[0].startswith('|'):
             out.append(table(lines))
         elif lines[0].startswith('~ '):
