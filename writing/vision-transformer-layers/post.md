@@ -371,3 +371,5 @@ So the model doesn't recognize a boat in one step. It gets the rough idea early,
 
 - [An Image is Worth 16x16 Words](https://arxiv.org/abs/2010.11929): the paper that introduced the Vision Transformer.
 - [Understanding intermediate layers using linear classifier probes](https://arxiv.org/abs/1610.01644): the paper behind the probes used here.
+
+~ I used LLMs to draw some of the figures and draft parts of this article. I checked everything myself, and any mistakes are mine.

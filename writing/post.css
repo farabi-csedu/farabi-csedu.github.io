@@ -20,6 +20,7 @@ main a{color:var(--violet)}
 :focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 
 .byline{font-size:17px}
+.note{margin-top:40px;font-size:15px;color:#667382}
 details{margin:0 0 32px;font-size:17px}
 summary{cursor:pointer;color:var(--violet);width:fit-content;padding:2px 0}
 details ul{margin:8px 0 0}
