@@ -1,5 +1,12 @@
 [
   {
+    "address": "probe3d-clip-bug",
+    "title": "A bug in Probe3D's code made CLIP look worse at matching than it is",
+    "date": "2026-12-29",
+    "description": "A patch couldn't see the rest of its own photo. After the fix, CLIP's matching score went from 4.9 to 28.2.",
+    "image": "thumb.webp"
+  },
+  {
     "address": "vision-transformer-layers",
     "title": "What does a Vision Transformer know at each layer?",
     "date": "2026-12-23",

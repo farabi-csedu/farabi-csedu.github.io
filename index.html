@@ -112,6 +112,12 @@ main a{color:var(--violet);overflow-wrap:anywhere}
   <!-- posts -->
   <ul class="posts">
     <li>
+      <h2><a href="writing/probe3d-clip-bug/">A bug in Probe3D&#x27;s code made CLIP look worse at matching than it is</a></h2>
+      <time datetime="2026-12-29">29 December 2026</time>
+      <p>A patch couldn&#x27;t see the rest of its own photo. After the fix, CLIP&#x27;s matching score went from 4.9 to 28.2.</p>
+      <img src="writing/probe3d-clip-bug/thumb.webp" alt="" width="320" height="320" loading="lazy">
+    </li>
+    <li>
       <h2><a href="writing/vision-transformer-layers/">What does a Vision Transformer know at each layer?</a></h2>
       <time datetime="2026-12-23">23 December 2026</time>
       <p>By layer 4, the model can usually tell what kind of thing is in the photo, an animal or a vehicle.</p>
@@ -124,6 +130,7 @@ main a{color:var(--violet);overflow-wrap:anywhere}
 <section id="page-code" hidden>
   <h1>Code</h1>
   <ul>
+    <li><a href="https://github.com/faaraabii/Fixing-CLIP-Performance-on-Probe-3D">Fixing CLIP in Probe3D</a>: the fix for a bug that made CLIP score too low on Probe3D's tests, with the notebooks I used to check it.</li>
     <li><a href="https://github.com/FarabiOnAMission/ML-Projects/tree/main/CV/ViT-Linear_Probing">ViT linear probing</a>: testing what each layer of a pretrained Vision Transformer knows about an image.</li>
     <li><a href="https://github.com/FarabiOnAMission/ML-Projects/tree/main/LLM/transformerFromScratch">Transformer from scratch</a>: the model in PyTorch, with notebooks for a BPE tokenizer and word2vec.</li>
     <li><a href="https://github.com/FarabiOnAMission/ML-Projects/tree/main/LLM/SST2-Sentiment">BERT sentiment on SST-2</a>: BERT fine-tuned to tell positive movie reviews from negative ones.</li>

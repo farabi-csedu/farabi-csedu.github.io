@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A bug in Probe3D&#x27;s code made CLIP look worse at matching than it is | Kazi Farabi Bin Akhter</title>
+<meta name="description" content="A patch couldn&#x27;t see the rest of its own photo. After the fix, CLIP&#x27;s matching score went from 4.9 to 28.2.">
+<meta name="author" content="Kazi Farabi Bin Akhter">
+<link rel="canonical" href="https://farabi-csedu.github.io/writing/probe3d-clip-bug/">
+<link rel="icon" href="data:,">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Kazi Farabi Bin Akhter">
+<meta property="og:title" content="A bug in Probe3D&#x27;s code made CLIP look worse at matching than it is">
+<meta property="og:description" content="A patch couldn&#x27;t see the rest of its own photo. After the fix, CLIP&#x27;s matching score went from 4.9 to 28.2.">
+<meta property="og:url" content="https://farabi-csedu.github.io/writing/probe3d-clip-bug/">
+<meta property="og:image" content="https://farabi-csedu.github.io/writing/probe3d-clip-bug/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A bug in Probe3D&#x27;s code made CLIP look worse at matching than it is">
+<meta property="article:published_time" content="2026-12-29">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../post.css">
+</head>
+<body>
+
+<nav class="back" aria-label="Site"><a href="../../#writing"><span aria-hidden="true">←</span> Writing</a></nav>
+
+<main>
+<article>
+<h1>A bug in Probe3D&#x27;s code made CLIP look worse at matching than it is</h1>
+<p class="byline">Farabi</p>
+<nav class="contents" aria-label="Contents">
+<details>
+<summary>Contents</summary>
+<ul>
+<li><a href="#what-probe3d-asks">What Probe3D asks</a></li>
+<li><a href="#how-the-matching-test-works">How the matching test works</a></li>
+<li><a href="#the-bug">The bug</a></li>
+<li><a href="#how-i-checked-the-bug">How I checked the bug</a></li>
+<li><a href="#what-changed-after-the-fix">What changed after the fix</a></li>
+<li><a href="#what-the-results-mean">What the results mean</a></li>
+<li><a href="#links">Links</a></li>
+</ul>
+</details>
+</nav>
+<script>
+{
+  // On wide screens the Contents list sits in a sidebar: open unless the reader hid it, with the section being read marked
+  const box = document.querySelector('.contents details');
+  if (box) {
+    const wide = matchMedia('(min-width: 880px)');
+    const links = [...box.querySelectorAll('a')];
+    const list = box.querySelector('ul');
+    const hidden = value => {
+      try {
+        if (value === undefined) return localStorage.getItem('contents') === 'hidden';
+        localStorage.setItem('contents', value ? 'hidden' : 'shown');
+      } catch { return false; }  // the browser blocks storage: show the list, and don't remember
+    };
+    const place = () => { box.open = wide.matches && !hidden(); };
+    const mark = () => {
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const read = links.filter(a => document.getElementById(a.hash.slice(1))?.getBoundingClientRect().top <= innerHeight * 0.25);
+      const current = atEnd ? links.at(-1) : read.at(-1);
+      if (current?.hasAttribute('aria-current')) return;
+      for (const a of links) a.removeAttribute('aria-current');
+      if (!current) return;
+      current.setAttribute('aria-current', 'location');
+      // Keep the marked link in view when the list is taller than the window
+      const a = current.getBoundingClientRect(), l = list.getBoundingClientRect();
+      if (a.top < l.top || a.bottom > l.bottom) list.scrollTop += a.top - l.top - l.height / 2;
+    };
+    place();
+    wide.addEventListener('change', place);
+    box.querySelector('summary').addEventListener('click', () => { if (wide.matches) hidden(box.open); });
+    addEventListener('scroll', mark, {passive: true});
+    addEventListener('resize', mark);
+    addEventListener('DOMContentLoaded', mark);
+  }
+}
+</script>
+<p>Vision models can do many tasks on 2D images. A paper called <a href="https://arxiv.org/abs/2404.08636">Probe3D</a> asks if they are also aware of the 3D world in those images. When I went to its tables to check the scores, two of them looked confusing.</p>
+<figure><picture><source media="(max-width: 600px)" srcset="gap-phone.webp" width="1005" height="420"><img src="gap.webp" alt="Scores on the same matching test. CLIP, transformer version: 5.3. CLIP, ConvNeXt version: 19.1." width="1296" height="184"></picture></figure>
+<p>Both are scores for a vision model called CLIP, on a matching test called SPair-71k. The two versions are built differently, but both were trained on the same LAION dataset, so such a gap was clearly suspicious. I wanted to find out if a bug in the code caused this score or if CLIP was normally bad.</p>
+<p>There was a bug. After fixing it, CLIP's score on SPair-71k went from 4.9 to 28.2, level with another vision model called DINO at 28.5.</p>
+<p class="note">The 4.9 and 28.2 are for OpenAI's CLIP, which I used for the main tests. The 5.3 in the chart is for LAION CLIP.</p>
+<h2 id="what-probe3d-asks">What Probe3D asks</h2>
+<p>It's easy to match two 2D images just by matching pixels. But for 3D you have to understand which part it corresponds with, taking into account the object's 3D layout. Probe3D says that the 3D awareness of a model can be checked with two questions:</p>
+<ul>
+<li><strong>Can it understand the 3D structure of the scene?</strong> This means how far away each part is (<strong>depth</strong>) and which way each surface is facing (<strong>surface normals</strong>).</li>
+<li><strong>Can it represent the same surface consistently across different views?</strong> This is tested with <strong>matching</strong>.</li>
+</ul>
+<p>Their claim is that recent models such as DINOv2 can learn depth and surface normals, with Stable Diffusion a close second. They also say that the training behind models such as CLIP "exhibits very poor performance despite its impressive semantic generalization capabilities".</p>
+<p>They use pretrained models, and the models are <strong>frozen</strong> throughout the whole test, which means their weights never change. They do not train them on new data, because that would only make them better at the selected datasets.</p>
+<h2 id="how-the-matching-test-works">How the matching test works</h2>
+<p>For SPair-71k, it takes two images of different objects of the same kind, such as two cats. The model cuts each photo into small squares called <strong>patches</strong> and describes each patch with a list of numbers.</p>
+<figure><picture><source media="(max-width: 600px)" srcset="matching-phone.webp" width="1005" height="780"><img src="matching.webp" alt="Two drawn cats, each covered by a grid of patches. A point is marked on the left ear of the first cat. In the second photo, a blue square on the left ear is a correct match, and a red square near the chin is a wrong one." width="1296" height="584" loading="lazy"></picture></figure>
+<p>For a marked point in photo 1, it finds the most similar patch in photo 2. It is correct if that patch lands close enough to the correct point. A score of 5.3 means about 5 out of 100 points were matched correctly.</p>
+<h2 id="the-bug">The bug</h2>
+<p>In CLIP's transformer version, every patch in the image should look at all the other patches of the image to get a clear idea of its surroundings. This step is called <strong>attention</strong>, and I explained it in <a href="https://farabi-csedu.github.io/writing/vision-transformer-layers/#one-patch-is-not-enough">my last article</a>. It happens inside each transformer block.</p>
+<p>But in the <code>clip.py</code> file of their GitHub repository, there is a mistake when passing the images to a transformer block.</p>
+<p>Images go through the model in groups called <strong>batches</strong>. Say a batch has 4 photos with 196 patches each. We can think of it as a table, with one row for each photo and one column for each patch position.</p>
+<figure><picture><source media="(max-width: 600px)" srcset="axes-phone.webp" width="1005" height="1266"><img src="axes.webp" alt="Two copies of a table with four photos as rows and 196 patches as columns. On the left, what CLIP needs: the whole row of photo 1 is highlighted. On the right, what the code did: the column of patch 2 is highlighted, across all four photos." width="1296" height="400" loading="lazy"></picture></figure>
+<p>The block has to know which side is the photos and which side is the patches. In <code>open_clip</code> 2.23.0, the library Probe3D uses, the data should come as patches × photos × numbers. But Probe3D has it as photos × patches × numbers, and <a href="https://github.com/mbanani/probe3d/blob/main/evals/models/clip.py#L80">passes it to the block</a> as it is:</p>
+<pre><code><span>x = blk(x)</span></code></pre>
+<p>Hence, when one patch of the image was supposed to see all other patches of the same image, it instead looks at the patch at the same position in all the other images, which is clearly flawed.</p>
+<figure><picture><source media="(max-width: 600px)" srcset="attention-phone.webp" width="1005" height="1353"><img src="attention.webp" alt="What one patch can look at, for two photos. In the released code, it sees only itself and the patch at the same position in photo 2. After the fix, it sees every patch of photo 1 and nothing in photo 2." width="1296" height="396" loading="lazy"></picture></figure>
+<p class="note">The patch we follow has a black outline. Everything it can look at is orange.</p>
+<p>The code doesn't crash, because a block accepts any number of photos and patches. It just reads our 4 photos with 196 patches as 196 photos with 4 patches, and the score comes out low. The ConvNeXt version of CLIP runs from a different file without these blocks, so it doesn't have this bug.</p>
+<p>So the code should be rewritten as:</p>
+<pre><code><span>x = x.permute(1, 0, 2)  # swap</span><span>x = blk(x)</span><span>x = x.permute(1, 0, 2)  # swap back</span></code></pre>
+<h2 id="how-i-checked-the-bug">How I checked the bug</h2>
+<p>I rebuilt Probe3D's CLIP loop in my notebook. I put four photos in one batch, changed one patch in photo 1, and counted which patches changed in the output.</p>
+<table>
+<thead><tr><th scope="col">Patches changed in</th><th scope="col" class="n">Photo 1</th><th scope="col" class="n">Photo 2</th><th scope="col" class="n">Photo 3</th><th scope="col" class="n">Photo 4</th></tr></thead>
+<tbody>
+<tr><td>With the bug</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td></tr>
+<tr><td>After the fix</td><td class="n">196</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+</tbody>
+</table>
+<p>With the bug, the patch at the same position changed in all four photos. After the fix, all 196 patches of photo 1 changed and the other three photos stayed the same.</p>
+<p>The bug does two things at once: the photos get mixed, and each patch can't see the rest of its own photo. To see which one matters more, I ran a small extra test on 360 of the 3,600 SPair-71k pairs. I ran each photo alone through the buggy code, so the two photos can't mix.</p>
+<figure><picture><source media="(max-width: 600px)" srcset="alone-phone.webp" width="1005" height="624"><img src="alone.webp" alt="Scores on 360 pairs. Bug with two photos together: 3.9. Bug with one photo at a time: 5.0. Fixed: 30.2." width="1296" height="272" loading="lazy"></picture></figure>
+<p>That only raised the score from 3.9 to 5.0, and the fix raised it to 30.2. So CLIP fails mainly because each patch can't see the rest of its own photo.</p>
+<h2 id="what-changed-after-the-fix">What changed after the fix</h2>
+<p>I ran three matching tests, and two tests for depth and surface normals.</p>
+<figure><picture><source media="(max-width: 600px)" srcset="results-phone.webp" width="1005" height="1470"><img src="results.webp" alt="Scores with the released code, after the fix, and for DINO. SPair-71k: 4.9, 28.2, 28.5. PF-WILLOW: 9.2, 37.4, 41.3. ScanNet: 7.5, 14.0, 27.7. Depth, rescaled score: 32.4, 51.8, 55.4. Surface normals: 12.1, 27.4, 30.8." width="1296" height="740" loading="lazy"></picture></figure>
+<p><strong>Matching.</strong> With this fix, we see a very good amount of growth in CLIP's performance on SPair-71k (about 6 times) and PF-WILLOW (about 4 times). PF-WILLOW is not in Probe3D, I added it as an extra check. LAION CLIP's best score on SPair-71k also went from 5.3 to 24.7.</p>
+<p>On ScanNet, CLIP's score nearly doubled, but DINO still scores about twice as high. I had set a target before each test, and for matching the fixed score had to be more than double the released one. ScanNet is the only one of the five tests that missed its target.</p>
+<p class="note">Probe3D takes features from four layers. On SPair-71k, the 4.9 is from the second one and the 28.2 is from the third. At the third layer alone, the score went from 4.1 to 28.2.</p>
+<p><strong>Depth and surface normals.</strong> For these, a small extra network called a probe is trained on top of the frozen features. I tested them on NAVI, as they load the same CLIP file. I trained Probe3D's probe on each model three times. For training, it uses every 4th photo, which is 2,024 photos, and I tested it on 555 photos of 34 objects. For depth, each prediction is first rescaled to fit the true depth, and then scored. The fix closed 84% of the gap to DINO on depth (85% on the plain score, without rescaling) and 82% on surface normals. Though, DINO is still ahead on both.</p>
+<h2 id="what-the-results-mean">What the results mean</h2>
+<p>The bug caused much of CLIP's poor performance in these tests. After the fix, CLIP is level with DINO on SPair-71k and much closer on PF-WILLOW, depth and surface normals. DINO is still far ahead on ScanNet, so the fix does not make CLIP as good as DINO in general.</p>
+<p>With the bug still in, my SPair-71k and ScanNet scores for CLIP match the paper's printed ones to within 0.3 points. So the paper's matching scores probably came from code with the same bug, but only the authors can confirm that.</p>
+<p>In the case of depth and surface normals, we found that the paper's given table and the released code's numbers do not all match. We fixed the released code's bug and reran the experiment, which showed us that CLIP scored higher than it did with the released code.</p>
+<p>A good CLIP score on SPair-71k is not new. <a href="https://arxiv.org/abs/2212.03862">Walmer et al.</a> already reported 30.7 for CLIP and 28.3 for DINO, with a different test setup. What this adds is the reason CLIP scored so low with Probe3D's code.</p>
+<p>I tested only ViT-B/16 models, and I did not test depth and normals on NYU, the other dataset in the paper.</p>
+<h2 id="links">Links</h2>
+<ul>
+<li>This article as a PDF: <a href="probe3d-clip-bug.pdf">probe3d-clip-bug.pdf</a></li>
+<li>Paper: <a href="https://arxiv.org/abs/2404.08636">Probing the 3D Awareness of Visual Foundation Models</a></li>
+<li>Original code: <a href="https://github.com/mbanani/probe3d">mbanani/probe3d</a></li>
+<li>Fixed code: <a href="https://github.com/faaraabii/Fixing-CLIP-Performance-on-Probe-3D">Fixing-CLIP-Performance-on-Probe-3D</a></li>
+</ul>
+</article>
+</main>
+
+</body>
+</html>
